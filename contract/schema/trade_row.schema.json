@@ -1,0 +1,233 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "trade_row.schema.json",
+  "title": "Trade row",
+  "description": "One row of out/<portfolio>/trades.csv and the <portfolio> trades tab (settled and open).",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "portfolio",
+    "strategy",
+    "window_id",
+    "ticker",
+    "side",
+    "contracts",
+    "entry_price_cents",
+    "fee_usd",
+    "cost_per_contract_cents",
+    "mode",
+    "opened_at",
+    "close_time",
+    "settled_at",
+    "result",
+    "pnl_usd",
+    "mark_bid_cents",
+    "mark_mid_cents",
+    "mark_contracts",
+    "mark_value_usd",
+    "unrealized_pnl_usd",
+    "marked_at",
+    "excluded",
+    "exclude_reason",
+    "provisional_result",
+    "provisional_basis",
+    "provisional_pnl_usd",
+    "observed_extreme_f"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^1\\.[0-9]+$",
+      "description": "report layout version; the app accepts major 1"
+    },
+    "portfolio": {
+      "type": "string",
+      "description": "portfolio name"
+    },
+    "strategy": {
+      "type": "string",
+      "description": "strategy name"
+    },
+    "window_id": {
+      "type": "string",
+      "description": "Kalshi event ticker (one window)"
+    },
+    "ticker": {
+      "type": "string",
+      "description": "market ticker"
+    },
+    "side": {
+      "type": "string",
+      "description": "contract side bought",
+      "enum": [
+        "yes",
+        "no"
+      ]
+    },
+    "contracts": {
+      "type": "integer",
+      "description": "contracts held",
+      "minimum": 1
+    },
+    "entry_price_cents": {
+      "type": "number",
+      "description": "average fill price, cents",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "fee_usd": {
+      "type": "number",
+      "description": "Kalshi taker fee paid",
+      "minimum": 0
+    },
+    "cost_per_contract_cents": {
+      "type": "number",
+      "description": "price + fee per contract, cents"
+    },
+    "mode": {
+      "type": "string",
+      "description": "paper or live",
+      "enum": [
+        "paper",
+        "live"
+      ]
+    },
+    "opened_at": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$",
+      "description": "UTC ISO 8601 with Z"
+    },
+    "close_time": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$",
+      "description": "when the market closes"
+    },
+    "settled_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$",
+      "description": "null while open"
+    },
+    "result": {
+      "type": "string",
+      "description": "won, lost, or open (not settled yet)",
+      "enum": [
+        "won",
+        "lost",
+        "open"
+      ]
+    },
+    "pnl_usd": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "realized P&L after fees; null while open"
+    },
+    "mark_bid_cents": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "x-since": "1.1",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "open trade: average sale price per contract walking the recorded bids of its side for mark_contracts, cents; null when settled, unmarked or the bid side is empty"
+    },
+    "mark_mid_cents": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "x-since": "1.1",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "reference only, not used for P&L: (best bid + best ask) / 2 on the trade's side, cents"
+    },
+    "mark_contracts": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "x-since": "1.1",
+      "minimum": 0,
+      "description": "contracts the recorded bids cover (at most contracts); the rest have no bids and are valued at $0 (mark_contracts < contracts flags a pending loss)"
+    },
+    "mark_value_usd": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "x-since": "1.1",
+      "description": "liquidation value: proceeds of selling mark_contracts at the recorded bids now, after the taker exit fee, plus $0 for the contracts without bids (0 when the bid side is empty)"
+    },
+    "unrealized_pnl_usd": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "x-since": "1.1",
+      "description": "mark_value_usd minus entry cost (price x contracts + entry fee); set whenever the trade is marked"
+    },
+    "marked_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$",
+      "x-since": "1.1",
+      "description": "time of the snapshot priced (at most 15 minutes before as_of); null when settled or unmarked"
+    },
+    "excluded": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "x-since": "1.1",
+      "description": "excluded from statistics (nem trade exclude): left out of every win rate, edge and verdict, and of P&L, equity and risk limits (treated as never taken); written true/false (CSV text \"true\"/\"false\"), null only when an older 1.x file lacks the column (read as false)"
+    },
+    "exclude_reason": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "x-since": "1.1",
+      "description": "why the trade was excluded, as given to nem trade exclude; null when counted"
+    },
+    "provisional_result": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "x-since": "1.1",
+      "description": "an open trade's provisional result: locked_win / locked_loss (the climate day's running high or low already decides the market, even 1°F back toward the strike), likely_win / likely_loss (observed only at the exact extreme, or a side bid / closed market's last price at 98c+; price is never locked), conflict (observed and price disagree), unknown (nothing decided yet, or a fetch failed); reporting only (nem.settle.provisional): never in realized P&L, equity, statistics or risk; Kalshi's settlement decides; null when settled or not computed; readers should show an unrecognised value as text (new values may be added in a 1.x minor)"
+    },
+    "provisional_basis": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "x-since": "1.1",
+      "description": "what the provisional result rests on: observed (NWS station observations: METAR temperatures and 6-hour max/min groups in the climate day), price (Kalshi bids or last price), both (they agree, or conflict); null when unknown"
+    },
+    "provisional_pnl_usd": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "x-since": "1.1",
+      "description": "P&L if the provisional result holds, as settlement books it (win: contracts x (1 - price) - fee; loss: -(contracts x price + fee)); null unless a win or loss"
+    },
+    "observed_extreme_f": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "x-since": "1.1",
+      "description": "temperature series only: the climate day's running high (KXHIGH*) or low (KXLOWT*) so far, whole degrees F from NWS station observations (METAR temperatures, 6-hour max/min groups; a reading given only to a whole °C counts as its least extreme possible value); ASOS, so settlement may differ by a degree; null otherwise or when not computed"
+    }
+  },
+  "additionalProperties": true
+}
